@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>🇱🇰 Annual Trip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #0f7a3a; --primary-light: #2e9e5a; --primary-dark: #0a4f25;
+            --gold: #f5b342; --gold-light: #ffd78a; --gold-dark: #d4892a;
+            --cream: #fdf8f0; --sand: #f0e4d3; --shadow: 0 8px 32px rgba(0,0,0,0.10);
+            --radius: 20px; --radius-sm: 14px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --surface: #fff; --surface-alt: #fcf9f5; --surface-blur: rgba(255,255,255,0.96);
+            --text: #2d2d2d; --text-secondary: #8d6e63; --text-muted: #999;
+            --tabbar-h: 56px; --footer-h: 54px; color-scheme: light;
+        }
+        html[data-theme="dark"] {
+            color-scheme: dark; --cream: #14181a; --sand: #2a2f32; --surface: #1e2326;
+            --surface-alt: #20262a; --surface-blur: rgba(20,24,26,0.92); --text: #eef1f0;
+            --text-secondary: #c2a99a; --text-muted: #8a9296; --shadow: 0 8px 32px rgba(0,0,0,0.45);
+        }
+        html { font-size: 16px; }
+        body { font-family: 'Nunito', sans-serif; background: var(--cream); color: var(--text); padding: 0 0 calc(80px + var(--tabbar-h) + var(--footer-h) + var(--safe-bottom)) 0; min-height: 100vh; overflow-x: hidden; transition: background 0.25s ease, color 0.25s ease; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--sand); } ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 10px; }
+        .app-container { max-width: 480px; margin: 0 auto; padding: 14px 14px 20px; position: relative; }
+        .app-header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); padding: 14px 18px; border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 24px rgba(15,122,58,0.35); margin-bottom: 16px; position: relative; overflow: hidden; }
+        .app-header::after { content: "🇱🇰"; position: absolute; right: 8px; bottom: -8px; font-size: 64px; opacity: 0.10; pointer-events: none; }
+        .app-header .logo { display: flex; align-items: center; gap: 6px; font-family: 'Fredoka One', cursive; font-size: 1.25rem; color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,0.12); z-index: 1; }
+        .app-header .logo span { font-size: 1.5rem; }
+        .app-header .trip-badge { background: rgba(255,255,255,0.18); backdrop-filter: blur(4px); padding: 5px 14px; border-radius: 30px; color: #fff; font-weight: 800; font-size: 0.8rem; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 5px; z-index: 1; }
+        .app-header .trip-badge .num { background: var(--gold); color: var(--primary-dark); padding: 0 10px; border-radius: 20px; font-size: 0.95rem; min-width: 22px; text-align: center; }
+        .header-right { display: flex; align-items: center; gap: 8px; z-index: 1; }
+        .theme-toggle { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; touch-action: manipulation; transition: transform 0.2s ease; flex-shrink: 0; }
+        .theme-toggle:active { transform: scale(0.9); }
+        .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); display: flex; justify-content: space-around; align-items: center; padding: 6px 0 calc(6px + var(--safe-bottom)); box-shadow: 0 -4px 24px rgba(0,0,0,0.07); border-top: 2px solid var(--sand); z-index: 100; backdrop-filter: blur(12px); background: var(--surface-blur); }
+        .tab-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: none; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.6rem; color: var(--text-muted); padding: 4px 0; cursor: pointer; transition: 0.25s; touch-action: manipulation; position: relative; }
+        .tab-btn .tab-icon { font-size: 1.3rem; line-height: 1; transition: 0.25s; }
+        .tab-btn .tab-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px; }
+        .tab-btn.active { color: var(--primary); }
+        .tab-btn.active .tab-icon { transform: scale(1.1); }
+        .tab-btn.active::after { content: ''; position: absolute; top: -2px; left: 20%; right: 20%; height: 3px; background: var(--primary); border-radius: 0 0 4px 4px; }
+        .site-footer { position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); text-align: center; padding: 8px 20px; font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); background: linear-gradient(135deg, #fff8e1, #f5e6d3); border-top: 3px solid var(--gold-light); letter-spacing: 0.5px; overflow: hidden; z-index: 99; transition: background 0.25s ease, bottom 0.2s ease; }
+        html[data-theme="dark"] .site-footer { background: linear-gradient(135deg, #2a2416, #241f1a); border-top-color: var(--gold-dark); }
+        .footer-glow { display: inline-block; animation: glowPulse 2s ease-in-out infinite; background: linear-gradient(135deg, var(--primary), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.85rem; }
+        .footer-sub { display: block; font-size: 0.55rem; font-weight: 400; color: #a1887f; margin-top: 3px; letter-spacing: 1px; }
+        @keyframes glowPulse { 0%,100% { opacity:0.9; transform:scale(1); } 50% { opacity:1; transform:scale(1.02); } }
+        .page { display: none; animation: fadeUp 0.35s ease; } .page.active { display: block; }
+        @keyframes fadeUp { 0% { opacity:0; transform:translateY(18px); } 100% { opacity:1; transform:translateY(0); } }
+        .section-head { display: flex; align-items: center; gap: 10px; font-family: 'Fredoka One', cursive; font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px; padding-bottom: 6px; border-bottom: 3px solid var(--gold-light); }
+        .section-head .badge { background: var(--gold); color: var(--primary-dark); font-size: 0.65rem; padding: 2px 12px; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; }
+        .funny-banner { background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius: var(--radius-sm); padding: 10px 16px; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 14px; border: 2px dashed var(--gold); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.01); } }
+        .funny-banner .emoji-big { font-size: 1.4rem; display: inline-block; animation: wiggle 2s infinite; }
+        @keyframes wiggle { 0%,100% { transform:rotate(0deg); } 25% { transform:rotate(10deg); } 75% { transform:rotate(-10deg); } }
+        .location-selector { background: var(--surface); border-radius: var(--radius); padding: 16px 16px 12px; box-shadow: var(--shadow); border: 2px solid var(--sand); margin-bottom: 18px; position: relative; overflow: hidden; }
+        .location-selector::before { content: "🌴"; position: absolute; right: -4px; bottom: -10px; font-size: 72px; opacity: 0.06; transform: rotate(-12deg); pointer-events: none; }
+        .location-selector label { font-weight: 800; color: var(--primary-dark); font-size: 0.95rem; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .location-selector select { width: 100%; padding: 14px 16px; border: 2px solid var(--sand); border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 1rem; background: var(--surface-alt); color: var(--text); -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f7a3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 18px; cursor: pointer; }
+        .location-selector select:focus { border-color: var(--primary-light); outline: none; box-shadow: 0 0 0 4px rgba(46,158,90,0.15); }
+        .location-selector .funny-hint { font-size: 0.75rem; color: var(--text-secondary); font-style: italic; margin-top: 6px; text-align: center; background: var(--gold-light); padding: 4px 12px; border-radius: 30px; display: inline-block; width: auto; margin-left: auto; margin-right: auto; }
+        .home-section { margin-bottom: 20px; }
+        .home-section-title { font-family: 'Fredoka One', cursive; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .home-section-title span { font-size: 1.2rem; }
+        .attraction-list { display: flex; flex-direction: column; gap: 10px; }
+        .attraction-item { background: var(--surface); border-radius: var(--radius-sm); padding: 12px 16px; box-shadow: var(--shadow); border: 2px solid var(--sand); transition: 0.25s; }
+        .attraction-item:active { transform: scale(0.98); }
+        .attraction-item .name { font-weight: 800; font-size: 0.95rem; color: var(--primary-dark); }
+        .attraction-item .desc { font-size: 0.82rem; color: #6d4c41; line-height: 1.4; margin-top: 2px; }
+        .map-container { border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow); border: 2px solid var(--sand); background: var(--surface); }
+        .map-container iframe { width: 100%; height: 220px; border: 0; display: block; }
+        .weather-card { background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-radius: var(--radius-sm); padding: 16px 18px; box-shadow: var(--shadow); border: 2px solid #90caf9; display: flex; justify-content: space-between; align-items: center; }
+        .weather-card .weather-left .city { font-weight: 800; font-size: 1rem; color: var(--primary-dark); }
+        .weather-card .weather-left .temp { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #0d47a1; }
+        .weather-card .weather-left .desc { font-size: 0.8rem; color: #37474f; font-weight: 600; }
+        .weather-card .weather-right { font-size: 3rem; text-align: center; }
+        .weather-card .weather-right .weather-icon { display: block; font-size: 3rem; line-height: 1; }
+        .weather-card .weather-right .humidity { font-size: 0.7rem; font-weight: 700; color: #37474f; }
+        .place-list { display: flex; flex-direction: column; gap: 10px; }
+        .place-item { background: var(--surface); border-radius: var(--radius-sm); padding: 12px 16px; box-shadow: var(--shadow); border: 2px solid var(--sand); display: flex; justify-content: space-between; align-items: center; transition: 0.25s; }
+        .place-item:active { transform: scale(0.98); }
+        .place-item .place-info .name { font-weight: 700; font-size: 0.9rem; color: var(--primary-dark); }
+        .place-item .place-info .address { font-size: 0.72rem; color: var(--text-secondary); }
+        .place-item .place-rating { font-weight: 800; font-size: 0.8rem; color: var(--gold-dark); background: var(--gold-light); padding: 2px 12px; border-radius: 30px; }
+        .form-card { background: var(--surface); border-radius: var(--radius); padding: 20px 16px 22px; box-shadow: var(--shadow); border: 2px solid var(--sand); margin-bottom: 16px; position: relative; overflow: hidden; }
+        .form-card::before { content: "✈️"; position: absolute; right: -4px; top: -8px; font-size: 72px; opacity: 0.04; transform: rotate(20deg); pointer-events: none; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+        .form-group label { font-weight: 800; color: var(--primary-dark); font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+        .form-group label .req { color: #d32f2f; font-size: 1.1rem; }
+        .form-group input, .form-group select, .form-group textarea { padding: 13px 16px; border: 2px solid var(--sand); border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 0.95rem; background: var(--surface-alt); transition: 0.25s; width: 100%; -webkit-appearance: none; appearance: none; color: var(--text); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary-light); outline: none; box-shadow: 0 0 0 4px rgba(46,158,90,0.12); background: var(--surface); }
+        .form-group textarea { resize: vertical; min-height: 72px; font-size: 0.92rem; }
+        .form-group .hint { font-size: 0.72rem; color: var(--text-secondary); font-style: italic; margin-top: 2px; }
+        .upload-area { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .upload-btn { background: var(--sand); border: 2px dashed var(--primary-light); padding: 12px 18px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; color: var(--primary-dark); transition: 0.25s; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; touch-action: manipulation; flex: 1; justify-content: center; min-height: 48px; }
+        .upload-btn:active { transform: scale(0.96); background: var(--gold-light); }
+        .file-input-hidden { display: none; }
+        .media-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .media-preview .preview-item { position: relative; width: 76px; height: 76px; border-radius: var(--radius-sm); overflow: hidden; border: 3px solid var(--sand); background: var(--surface-alt); flex-shrink: 0; }
+        .media-preview .preview-item img, .media-preview .preview-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .media-preview .preview-item .remove-media { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; touch-action: manipulation; }
+        .media-preview .preview-item .remove-media:active { transform: scale(0.85); }
+        .media-preview .preview-item .media-type-tag { position: absolute; bottom: 3px; left: 3px; background: rgba(0,0,0,0.6); color: #fff; padding: 0 7px; border-radius: 8px; font-size: 0.55rem; font-weight: 700; }
+        .btn-submit { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; border: none; padding: 16px 20px; border-radius: 60px; font-family: 'Fredoka One', cursive; font-size: 1.15rem; cursor: pointer; transition: 0.3s; box-shadow: 0 8px 28px rgba(15,122,58,0.35); display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; touch-action: manipulation; min-height: 56px; margin-top: 4px; position: relative; overflow: hidden; }
+        .btn-submit::after { content: "🎉"; position: absolute; right: 16px; font-size: 1.4rem; opacity: 0.5; }
+        .btn-submit:active { transform: scale(0.97); box-shadow: 0 4px 16px rgba(15,122,58,0.25); }
+        .btn-submit:disabled { opacity: 0.6; transform: none !important; box-shadow: none; }
+        .btn-submit .spinner { display: inline-block; width: 22px; height: 22px; border: 4px solid rgba(255,255,255,0.25); border-top: 4px solid #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .idea-form-card { background: linear-gradient(135deg, #fff8e1, #fff3e0); border-radius: var(--radius); padding: 18px 16px 20px; box-shadow: var(--shadow); border: 2px solid var(--gold-light); margin-top: 4px; position: relative; overflow: hidden; }
+        .idea-form-card::before { content: "💡"; position: absolute; right: -4px; bottom: -10px; font-size: 72px; opacity: 0.06; transform: rotate(12deg); pointer-events: none; }
+        .idea-form-card .form-title { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .idea-form-card .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .idea-form-card .form-group label { font-weight: 800; color: var(--primary-dark); font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+        .idea-form-card .form-group label .req { color: #d32f2f; font-size: 1.1rem; }
+        .idea-form-card .form-group input, .idea-form-card .form-group textarea { padding: 12px 16px; border: 2px solid var(--sand); border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 0.95rem; background: var(--surface-alt); transition: 0.25s; width: 100%; color: var(--text); }
+        .idea-form-card .form-group input:focus, .idea-form-card .form-group textarea:focus { border-color: var(--primary-light); outline: none; box-shadow: 0 0 0 4px rgba(46,158,90,0.12); background: var(--surface); }
+        .idea-form-card .form-group textarea { resize: vertical; min-height: 64px; font-size: 0.92rem; }
+        .btn-idea-submit { background: linear-gradient(135deg, #f5b342, #f57c00); color: #fff; border: none; padding: 14px 20px; border-radius: 60px; font-family: 'Fredoka One', cursive; font-size: 1.05rem; cursor: pointer; transition: 0.3s; box-shadow: 0 6px 20px rgba(245,179,66,0.35); display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; touch-action: manipulation; min-height: 52px; margin-top: 4px; }
+        .btn-idea-submit:active { transform: scale(0.97); box-shadow: 0 4px 16px rgba(245,179,66,0.25); }
+        .btn-idea-submit:disabled { opacity: 0.6; transform: none !important; box-shadow: none; }
+        .btn-idea-submit .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.25); border-top: 3px solid #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+        .ideas-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+        .idea-card { background: var(--surface); border-radius: var(--radius); padding: 18px 18px 16px; box-shadow: var(--shadow); border: 2px solid var(--sand); transition: 0.3s cubic-bezier(0.34,1.56,0.64,1); position: relative; overflow: hidden; }
+        .idea-card:active { transform: scale(0.99); }
+        .idea-card::before { content: "💡"; position: absolute; right: 8px; bottom: 8px; font-size: 48px; opacity: 0.06; pointer-events: none; }
+        .idea-card .idea-name { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+        .idea-card .idea-name .user-icon { font-size: 1.2rem; }
+        .idea-card .idea-location { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; margin: 2px 0 6px; display: flex; align-items: center; gap: 4px; }
+        .idea-card .idea-text { font-size: 0.92rem; color: #4e342e; line-height: 1.5; margin-bottom: 8px; padding: 8px 12px; background: var(--surface-alt); border-radius: var(--radius-sm); border-left: 4px solid var(--gold); }
+        .idea-card .idea-text::before { content: "✨ "; }
+        .idea-card .idea-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--text-secondary); padding-top: 8px; border-top: 2px solid var(--sand); }
+        .idea-card .idea-footer .idea-date { background: var(--sand); padding: 1px 12px; border-radius: 30px; font-weight: 600; }
+        .idea-card .idea-footer .delete-idea-btn { background: none; border: none; color: #d32f2f; font-size: 1rem; cursor: pointer; padding: 2px 10px; border-radius: 30px; transition: 0.2s; touch-action: manipulation; }
+        .idea-card .idea-footer .delete-idea-btn:active { background: #ffebee; transform: scale(0.92); }
+        .empty-ideas { text-align: center; padding: 36px 16px; background: var(--surface); border-radius: var(--radius); border: 3px dashed var(--sand); }
+        .empty-ideas .big-emoji { font-size: 3.2rem; display: block; margin-bottom: 8px; }
+        .empty-ideas h3 { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--primary-dark); }
+        .empty-ideas p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px; }
+        .gallery-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+        .gallery-card { background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 2px solid var(--sand); transition: 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+        .gallery-card:active { transform: scale(0.99); }
+        .gallery-card .card-media { width: 100%; height: 200px; background: var(--sand); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+        .gallery-card .card-media img, .gallery-card .card-media video { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-card .card-media .no-media { font-size: 3.4rem; opacity: 0.3; }
+        .gallery-card .card-media .location-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); color: #fff; padding: 3px 12px; border-radius: 30px; font-weight: 700; font-size: 0.7rem; display: flex; align-items: center; gap: 4px; }
+        .gallery-card .card-media .media-count-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); color: #fff; padding: 2px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+        .gallery-card .card-body { padding: 14px 16px 10px; }
+        .gallery-card .card-body .place-name { font-family: 'Fredoka One', cursive; font-size: 1.15rem; color: var(--primary-dark); }
+        .gallery-card .card-body .meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-secondary); margin: 2px 0 8px; }
+        .gallery-card .card-body .meta .date { background: var(--sand); padding: 1px 12px; border-radius: 30px; font-weight: 600; }
+        .gallery-card .card-body .description { color: #4e342e; font-size: 0.9rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+        .gallery-card .card-body .yt-link { display: inline-flex; align-items: center; gap: 5px; color: #c62828; font-weight: 700; text-decoration: none; font-size: 0.78rem; background: #ffebee; padding: 4px 16px; border-radius: 30px; margin-bottom: 8px; touch-action: manipulation; border: 2px solid transparent; transition: 0.2s; }
+        .gallery-card .card-body .yt-link:active { transform: scale(0.95); }
+        .gallery-card .card-body .comments { background: var(--surface-alt); padding: 8px 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--gold); font-size: 0.83rem; color: #4e342e; margin-top: 2px; }
+        .gallery-card .card-body .comments::before { content: "💬 "; }
+        .gallery-card .card-footer { padding: 8px 16px 12px; border-top: 2px solid var(--sand); display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-secondary); }
+        .gallery-card .card-footer .delete-btn { background: none; border: none; color: #d32f2f; font-size: 1.1rem; cursor: pointer; padding: 3px 10px; border-radius: 30px; transition: 0.2s; touch-action: manipulation; }
+        .gallery-card .card-footer .delete-btn:active { background: #ffebee; transform: scale(0.92); }
+        .gallery-card .card-footer .year-tag { background: var(--gold-light); padding: 1px 14px; border-radius: 30px; font-weight: 700; color: var(--primary-dark); font-size: 0.7rem; }
+        .toast-container { position: fixed; bottom: 90px; left: 14px; right: 14px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { background: var(--surface); padding: 13px 18px; border-radius: var(--radius-sm); box-shadow: 0 12px 44px rgba(0,0,0,0.16); border-left: 6px solid var(--primary); font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; pointer-events: auto; animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1); backdrop-filter: blur(8px); background: var(--surface-blur); }
+        .toast.success { border-left-color: var(--primary); }
+        .toast.error { border-left-color: #d32f2f; }
+        .toast.info { border-left-color: #1976d2; }
+        @keyframes slideUp { 0% { opacity:0; transform:translateY(40px); } 100% { opacity:1; transform:translateY(0); } }
+        .confetti-burst { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; overflow: hidden; }
+        .confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: confettiFall 3s ease-in forwards; }
+        @keyframes confettiFall { 0% { transform:translateY(-20px) rotate(0deg) scale(1); opacity:1; } 100% { transform:translateY(110vh) rotate(720deg) scale(0.2); opacity:0; } }
+        @media (max-width:380px) { .app-header .logo { font-size:1.05rem; } .app-header .trip-badge { font-size:0.65rem; padding:3px 10px; } .section-head { font-size:1.05rem; } .tab-btn .tab-icon { font-size:1.1rem; } .tab-btn .tab-label { font-size:0.45rem; } .gallery-card .card-media { height:160px; } .media-preview .preview-item { width:64px; height:64px; } .weather-card .weather-left .temp { font-size:1.4rem; } .weather-card .weather-right { font-size:2.4rem; } .weather-card .weather-right .weather-icon { font-size:2.4rem; } .idea-card::before { font-size:36px; } .form-card { padding:16px 12px 18px; } }
+        @media (min-width:500px) { .app-container { max-width:480px; padding:18px 16px 20px; } .gallery-grid { gap:20px; } .ideas-grid { gap:18px; } }
+        .hidden { display:none !important; }
+        .empty-state { text-align:center; padding:36px 16px; background:var(--surface); border-radius:var(--radius); border:3px dashed var(--sand); }
+        .empty-state .big-emoji { font-size:3.2rem; display:block; margin-bottom:8px; }
+        .empty-state h3 { font-family:'Fredoka One', cursive; font-size:1.2rem; color:var(--primary-dark); }
+        .empty-state p { color:var(--text-secondary); font-size:0.9rem; margin-top:4px; }
+        .online-badge { display: inline-block; background: #4caf50; color: #fff; padding: 2px 10px; border-radius: 30px; font-size: 0.6rem; font-weight: 700; margin-left: 6px; }
+        .online-badge.offline { background: #f44336; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <header class="app-header">
+            <div class="logo"><span>🇱🇰</span> Annual Trips</div>
+            <div class="header-right">
+                <div class="trip-badge">🧳 <span class="num" id="tripCount">0</span></div>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+            </div>
+        </header>
+
+        <!-- PAGE: HOME -->
+        <div class="page active" id="pageHome">
+            <div class="section-head">
+                🏡 Discover Sri Lanka
+                <span class="badge">✨</span>
+                <span class="online-badge" id="onlineBadge">● Online</span>
+            </div>
+            <div class="funny-banner"><span class="emoji-big">🇱🇰</span> “ලංකාව වටේම යමු !” <span class="emoji-big">🌴</span></div>
+
+            <div class="location-selector">
+                <label>📍 Pick a destination</label>
+                <select id="homeLocationSelect">
+                    <option value="">— Select a district —</option>
+                    <option value="Colombo">Colombo</option>
+                    <option value="Kandy">Kandy</option>
+                    <option value="Galle">Galle</option>
+                    <option value="Ella">Ella</option>
+                    <option value="Nuwara Eliya">Nuwara Eliya</option>
+                    <option value="Mirissa">Mirissa</option>
+                    <option value="Trincomalee">Trincomalee</option>
+                    <option value="Sigiriya">Sigiriya</option>
+                    <option value="Adam's Peak">Adam's Peak</option>
+                    <option value="Jaffna">Jaffna</option>
+                    <option value="Anuradhapura">Anuradhapura</option>
+                    <option value="Polonnaruwa">Polonnaruwa</option>
+                    <option value="Dambulla">Dambulla</option>
+                    <option value="Arugam Bay">Arugam Bay</option>
+                    <option value="Bentota">Bentota</option>
+                    <option value="Negombo">Negombo</option>
+                    <option value="Hikkaduwa">Hikkaduwa</option>
+                    <option value="Unawatuna">Unawatuna</option>
+                    <option value="Tangalle">Tangalle</option>
+                    <option value="Yala">Yala</option>
+                    <option value="Wilpattu">Wilpattu</option>
+                    <option value="Sinharaja">Sinharaja</option>
+                    <option value="Horton Plains">Horton Plains</option>
+                    <option value="Knuckles">Knuckles</option>
+                </select>
+                <div class="funny-hint">🤙 Pick a place &amp; see everything below!</div>
+            </div>
+
+            <div id="homeContent">
+                <div class="empty-state">
+                    <span class="big-emoji">🗺️</span>
+                    <h3>Select a destination!</h3>
+                    <p>Pick a district above to discover attractions, weather, hotels &amp; more.</p>
+                </div>
+            </div>
+
+            <div class="home-section" style="margin-top:8px;">
+                <div class="home-section-title"><span>💡</span> Share Your Travel Idea</div>
+                <div class="idea-form-card">
+                    <div class="form-title"><span>✍️</span> Suggest a place, experience or hidden gem!</div>
+                    <form id="ideaForm" autocomplete="off">
+                        <div class="form-group">
+                            <label>👤 Your Name <span class="req">*</span></label>
+                            <input type="text" id="ideaNameInput" placeholder="e.g. Amal Perera" required />
+                        </div>
+                        <div class="form-group">
+                            <label>📍 Location <span class="req">*</span></label>
+                            <input type="text" id="ideaLocInput" placeholder="e.g. Kandy, Ella, Galle..." required />
+                        </div>
+                        <div class="form-group">
+                            <label>💡 Your Idea <span class="req">*</span></label>
+                            <textarea id="ideaTextInput" placeholder="Describe your travel idea… a hidden waterfall, a local food spot, a must-visit village, or any unique experience!" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-idea-submit" id="ideaSubmitBtn">🌟 Share Idea!</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE: ADD TRIP -->
+        <div class="page" id="pageAdd">
+            <div class="section-head">✍️ Share Your Trip <span class="badge">🇱🇰</span></div>
+            <div class="funny-banner">🎒 “අපි ගිය තැන්, අපි දැකපු දේ” — Share your story! ✨</div>
+            <div class="form-card">
+                <form id="tripForm" autocomplete="off">
+                    <div class="form-group">
+                        <label>📍 Destination <span class="req">*</span></label>
+                        <input type="text" id="destInput" placeholder="e.g. Kandy, Ella, Galle..." required />
+                        <div class="hint">Where did you go? Type the place name.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>📅 Year <span class="req">*</span></label>
+                        <input type="number" id="yearInput" placeholder="e.g. 2025" min="2000" max="2030" required />
+                        <div class="hint">Which year did you visit?</div>
+                    </div>
+                    <div class="form-group">
+                        <label>📖 Story <span class="req">*</span></label>
+                        <textarea id="storyInput" placeholder="Tell your adventure… funny moments, hidden gems, local food 🍛" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>📸 Images &amp; Videos</label>
+                        <div class="upload-area">
+                            <button type="button" class="upload-btn" id="uploadMediaBtn"><span>📤</span> Upload Media</button>
+                            <input type="file" id="mediaInput" class="file-input-hidden" accept="image/*,video/*" multiple />
+                        </div>
+                        <div class="hint">Up to 5 files (images or videos, max 10MB each)</div>
+                        <div class="media-preview" id="mediaPreview"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>🎬 YouTube Video Link</label>
+                        <input type="url" id="ytInput" placeholder="https://youtu.be/..." />
+                        <div class="hint">Paste a YouTube link from your vlog!</div>
+                    </div>
+                    <div class="form-group">
+                        <label>💬 Extra Comments</label>
+                        <textarea id="commentsInput" placeholder="Tips, warnings, or funny stories? 🐘"></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" id="submitBtn">🚀 Post My Trip!</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PAGE: GALLERY -->
+        <div class="page" id="pageGallery">
+            <div class="section-head">🖼️ Trip Gallery <span class="badge" id="galleryCount">0</span></div>
+            <div class="funny-banner">🏆 “Every trip tells a story!” — Check out all adventures! 🌍</div>
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="empty-state">
+                    <span class="big-emoji">🧳</span>
+                    <h3>No trips yet!</h3>
+                    <p>Share your Sri Lankan adventure! Tap "Add Trip" to start.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE: IDEAS -->
+        <div class="page" id="pageIdeas">
+            <div class="section-head">💡 Travel Ideas <span class="badge" id="ideasCount">0</span></div>
+            <div class="funny-banner">🌟 “Every great journey starts with an idea!” — Share &amp; get inspired! ✨</div>
+            <div class="ideas-grid" id="ideasGrid">
+                <div class="empty-ideas">
+                    <span class="big-emoji">💡</span>
+                    <h3>No ideas yet!</h3>
+                    <p>Be the first to share a travel idea! Go to the Home page and submit yours.</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="tab-bar" id="tabBar" role="tablist">
+            <button class="tab-btn active" data-tab="pageHome" role="tab"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></button>
+            <button class="tab-btn" data-tab="pageAdd" role="tab"><span class="tab-icon">✍️</span><span class="tab-label">Add Trip</span></button>
+            <button class="tab-btn" data-tab="pageGallery" role="tab"><span class="tab-icon">🖼️</span><span class="tab-label">Gallery</span></button>
+            <button class="tab-btn" data-tab="pageIdeas" role="tab"><span class="tab-icon">💡</span><span class="tab-label">Ideas</span></button>
+        </nav>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <footer class="site-footer" id="siteFooter">
+        <span class="footer-glow">⚡ Powered By Dinindu Version - 26.1 ⚡</span>
+        <span class="footer-sub"></span>
+    </footer>
+
+    <!-- ============================================================
+    FIREBASE MODULE VERSION
+    ============================================================ -->
+    <script type="module">
+        // ============================================================
+        //  Import Firebase SDKs (Module version)
+        // ============================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, getDocs, addDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        // ============================================================
+        //  FIREBASE CONFIG (Your details)
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBL_mpgRZ-YHg7_IQiSEQ56cBWtOKGQMN4",
+            authDomain: "annualtrip-d2a3a.firebaseapp.com",
+            projectId: "annualtrip-d2a3a",
+            storageBucket: "annualtrip-d2a3a.firebasestorage.app",
+            messagingSenderId: "904348206268",
+            appId: "1:904348206268:web:be4c0b46bf93cd1b55fcb9",
+            measurementId: "G-Z92K0Y9D4M"
+        };
+
+        // ============================================================
+        //  Initialize Firebase
+        // ============================================================
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ============================================================
+        //  DATA FUNCTIONS (Firestore)
+        // ============================================================
+        async function getTrips() {
+            const q = query(collection(db, 'trips'), orderBy('createdAt', 'desc'));
+            const snap = await getDocs(q);
+            return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+
+        async function addTrip(data) {
+            const docRef = await addDoc(collection(db, 'trips'), {
+                ...data,
+                createdAt: serverTimestamp()
+            });
+            return { id: docRef.id, ...data };
+        }
+
+        async function deleteTrip(id) {
+            await deleteDoc(doc(db, 'trips', id));
+        }
+
+        async function getIdeas() {
+            const q = query(collection(db, 'ideas'), orderBy('createdAt', 'desc'));
+            const snap = await getDocs(q);
+            return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+
+        async function addIdea(data) {
+            const docRef = await addDoc(collection(db, 'ideas'), {
+                ...data,
+                createdAt: serverTimestamp()
+            });
+            return { id: docRef.id, ...data };
+        }
+
+        async function deleteIdea(id) {
+            await deleteDoc(doc(db, 'ideas', id));
+        }
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const homeLocationSelect = document.getElementById('homeLocationSelect');
+        const homeContent = document.getElementById('homeContent');
+        const tripForm = document.getElementById('tripForm');
+        const destInput = document.getElementById('destInput');
+        const yearInput = document.getElementById('yearInput');
+        const storyInput = document.getElementById('storyInput');
+        const ytInput = document.getElementById('ytInput');
+        const commentsInput = document.getElementById('commentsInput');
+        const mediaInput = document.getElementById('mediaInput');
+        const uploadMediaBtn = document.getElementById('uploadMediaBtn');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const submitBtn = document.getElementById('submitBtn');
+        const ideaForm = document.getElementById('ideaForm');
+        const ideaNameInput = document.getElementById('ideaNameInput');
+        const idealocInput = document.getElementById('ideaLocInput');
+        const ideaTextInput = document.getElementById('ideaTextInput');
+        const ideaSubmitBtn = document.getElementById('ideaSubmitBtn');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const ideasGrid = document.getElementById('ideasGrid');
+        const tripCount = document.getElementById('tripCount');
+        const galleryCount = document.getElementById('galleryCount');
+        const ideasCount = document.getElementById('ideasCount');
+        const onlineBadge = document.getElementById('onlineBadge');
+        const toastContainer = document.getElementById('toastContainer');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const themeToggle = document.getElementById('themeToggle');
+        const tabBarEl = document.getElementById('tabBar');
+        const siteFooterEl = document.getElementById('siteFooter');
+
+        let uploadedMedia = [];
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, type = 'success') {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span><span>${msg}</span>`;
+            toastContainer.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(30px)'; setTimeout(() => el.remove(),
+                    500); }, 3800);
+        }
+
+        // ============================================================
+        //  FORMAT DATE
+        // ============================================================
+        function fmtDate(ts) {
+            if (!ts) return 'Recently';
+            try { const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-US', { month: 'short',
+                    day: 'numeric', year: 'numeric' }); } catch { return 'Recently'; }
+        }
+
+        // ============================================================
+        //  YOUTUBE EMBED
+        // ============================================================
+        function getYtEmbed(url) {
+            if (!url) return null;
+            const p = [/youtu\.be\/([^?&]+)/, /youtube\.com\/watch\?v=([^&]+)/, /youtube\.com\/embed\/([^?&]+)/];
+            for (const r of p) { const m = url.match(r); if (m) return `https://www.youtube.com/embed/${m[1]}`; }
+            return null;
+        }
+
+        // ============================================================
+        //  SRI LANKAN PLACES DATA (Full list)
+        // ============================================================
+        const DISTRICT_DATA = {
+            'Colombo': { lat: 6.9271, lng: 79.8612, city: 'Colombo',
+                attractions: [{ name: 'Galle Face Green', desc: 'Oceanfront promenade with stunning sunsets.' },
+                { name: 'Gangaramaya Temple',
+                    desc: 'Beautiful temple blending Sri Lankan, Thai, and Chinese architecture.' }],
+                hotels: [{ name: 'Shangri-La Colombo', address: 'Galle Face Center, 02', rating: 4.8 }],
+                restaurants: [{ name: 'Ministry of Crab', address: 'Old Dutch Hospital, Colombo 01', rating: 4.9 }] },
+            'Kandy': { lat: 7.2906, lng: 80.6337, city: 'Kandy',
+                attractions: [{ name: 'Temple of the Tooth', desc: 'Sacred relic of Buddha.' }],
+                hotels: [{ name: 'Earl\'s Regency', address: 'Kundasale, Kandy', rating: 4.7 }],
+                restaurants: [{ name: 'Devon Restaurant', address: 'D.S. Senanayake Veediya, Kandy', rating: 4.4 }] },
+            'Galle': { lat: 6.0535, lng: 80.2209, city: 'Galle',
+                attractions: [{ name: 'Galle Fort', desc: 'Dutch colonial fort.' }],
+                hotels: [{ name: 'The Fortress Resort', address: 'Koggala, Galle', rating: 4.8 }],
+                restaurants: [{ name: 'The Fort Printers', address: 'Pedlar Street, Galle Fort', rating: 4.7 }] },
+            'Ella': { lat: 6.8667, lng: 81.0500, city: 'Ella',
+                attractions: [{ name: 'Nine Arches Bridge', desc: 'Colonial-era viaduct.' }],
+                hotels: [{ name: '98 Acres Resort', address: 'Ella', rating: 4.8 }],
+                restaurants: [{ name: 'Cafe Chill', address: 'Ella Main Street', rating: 4.6 }] },
+            'Nuwara Eliya': { lat: 6.9497, lng: 80.7891, city: 'Nuwara Eliya',
+                attractions: [{ name: 'Gregory Lake', desc: 'Beautiful lake.' }],
+                hotels: [{ name: 'The Grand Hotel', address: 'Grand Hotel Road, Nuwara Eliya', rating: 4.8 }],
+                restaurants: [{ name: 'The Grand Indian', address: 'Grand Hotel, Nuwara Eliya', rating: 4.5 }] },
+            'Mirissa': { lat: 5.9472, lng: 80.4593, city: 'Mirissa',
+                attractions: [{ name: 'Mirissa Beach', desc: 'Golden sand.' }],
+                hotels: [{ name: 'Weligama Bay Resort', address: 'Weligama, Mirissa', rating: 4.7 }],
+                restaurants: [{ name: 'Zephyr', address: 'Mirissa Beach', rating: 4.6 }] },
+            'Trincomalee': { lat: 8.5873, lng: 81.2152, city: 'Trincomalee',
+                attractions: [{ name: 'Nilaveli Beach', desc: 'Pristine white sand.' }],
+                hotels: [{ name: 'Anilana Nilaveli', address: 'Nilaveli, Trincomalee', rating: 4.7 }],
+                restaurants: [{ name: 'Sea View', address: 'Trincomalee', rating: 4.3 }] },
+            'Sigiriya': { lat: 7.9567, lng: 80.7597, city: 'Sigiriya',
+                attractions: [{ name: 'Sigiriya Rock', desc: 'The Lion Rock.' }],
+                hotels: [{ name: 'Jetwing Vil Uyana', address: 'Sigiriya', rating: 4.8 }],
+                restaurants: [{ name: 'Sigiriya Kitchen', address: 'Sigiriya', rating: 4.3 }] },
+            "Adam's Peak": { lat: 6.8097, lng: 80.4994, city: "Adam's Peak",
+                attractions: [{ name: 'Sri Pada', desc: 'Sacred footprint.' }],
+                hotels: [{ name: 'Peak View', address: "Adam's Peak", rating: 4.2 }],
+                restaurants: [{ name: 'Mountain Cafe', address: "Adam's Peak", rating: 4.1 }] },
+            'Jaffna': { lat: 9.6615, lng: 80.0255, city: 'Jaffna',
+                attractions: [{ name: 'Nallur Kandaswamy Temple', desc: 'Vibrant Hindu temple.' }],
+                hotels: [{ name: 'Thinnai Hotel', address: 'Jaffna', rating: 4.5 }],
+                restaurants: [{ name: 'Malayan Cafe', address: 'Jaffna', rating: 4.4 }] },
+            'Anuradhapura': { lat: 8.3350, lng: 80.4100, city: 'Anuradhapura',
+                attractions: [{ name: 'Sri Maha Bodhi', desc: 'Oldest living tree.' }],
+                hotels: [{ name: 'Palm Garden', address: 'Anuradhapura', rating: 4.2 }],
+                restaurants: [{ name: 'Mango Tree', address: 'Anuradhapura', rating: 4.1 }] },
+            'Polonnaruwa': { lat: 7.9393, lng: 81.0002, city: 'Polonnaruwa',
+                attractions: [{ name: 'Gal Vihara', desc: 'Rock-cut Buddha statues.' }],
+                hotels: [{ name: 'Galle Face Hotel', address: 'Polonnaruwa', rating: 4.1 }],
+                restaurants: [{ name: 'Lake View', address: 'Polonnaruwa', rating: 4.0 }] },
+            'Dambulla': { lat: 7.8600, lng: 80.6500, city: 'Dambulla',
+                attractions: [{ name: 'Dambulla Cave Temple', desc: 'Golden rock temple.' }],
+                hotels: [{ name: 'Dambulla Cave Resort', address: 'Dambulla', rating: 4.4 }],
+                restaurants: [{ name: 'Golden Rock', address: 'Dambulla', rating: 4.3 }] },
+            'Arugam Bay': { lat: 6.8500, lng: 81.8333, city: 'Arugam Bay',
+                attractions: [{ name: 'Main Point', desc: 'Surfing paradise.' }],
+                hotels: [{ name: 'The Surf Hotel', address: 'Arugam Bay', rating: 4.6 }],
+                restaurants: [{ name: 'Baywatch', address: 'Arugam Bay', rating: 4.4 }] },
+            'Bentota': { lat: 6.4232, lng: 80.0028, city: 'Bentota',
+                attractions: [{ name: 'Bentota Beach', desc: 'Golden sands.' }],
+                hotels: [{ name: 'Cinnamon Bentota', address: 'Bentota', rating: 4.7 }],
+                restaurants: [{ name: 'Beach House', address: 'Bentota', rating: 4.4 }] },
+            'Negombo': { lat: 7.2167, lng: 79.8333, city: 'Negombo',
+                attractions: [{ name: 'Negombo Beach', desc: 'Vibrant beach.' }],
+                hotels: [{ name: 'Jetwing Blue', address: 'Negombo', rating: 4.6 }],
+                restaurants: [{ name: 'Lords', address: 'Negombo', rating: 4.5 }] },
+            'Hikkaduwa': { lat: 6.1406, lng: 80.1019, city: 'Hikkaduwa',
+                attractions: [{ name: 'Hikkaduwa Beach', desc: 'Party beach.' }],
+                hotels: [{ name: 'Hikka Tranz', address: 'Hikkaduwa', rating: 4.5 }],
+                restaurants: [{ name: 'The Pub', address: 'Hikkaduwa', rating: 4.3 }] },
+            'Unawatuna': { lat: 6.0153, lng: 80.2528, city: 'Unawatuna',
+                attractions: [{ name: 'Unawatuna Beach', desc: 'Curved bay.' }],
+                hotels: [{ name: 'Unawatuna Beach Resort', address: 'Unawatuna', rating: 4.5 }],
+                restaurants: [{ name: 'Beach Shack', address: 'Unawatuna', rating: 4.4 }] },
+            'Tangalle': { lat: 6.0236, lng: 80.7900, city: 'Tangalle',
+                attractions: [{ name: 'Tangalle Beach', desc: 'Wild and beautiful.' }],
+                hotels: [{ name: 'Cinnamon Wild', address: 'Tangalle', rating: 4.6 }],
+                restaurants: [{ name: 'The Breeze', address: 'Tangalle', rating: 4.3 }] },
+            'Yala': { lat: 6.4167, lng: 81.3333, city: 'Yala',
+                attractions: [{ name: 'Yala National Park', desc: 'Leopards and elephants.' }],
+                hotels: [{ name: 'Jetwing Yala', address: 'Yala', rating: 4.7 }],
+                restaurants: [{ name: 'Jungle Breeze', address: 'Yala', rating: 4.3 }] },
+            'Wilpattu': { lat: 8.0000, lng: 80.0000, city: 'Wilpattu',
+                attractions: [{ name: 'Wilpattu National Park', desc: 'Remote jungle.' }],
+                hotels: [{ name: 'Wilpattu Safari Camp', address: 'Wilpattu', rating: 4.4 }],
+                restaurants: [{ name: 'Jungle Camp', address: 'Wilpattu', rating: 4.2 }] },
+            'Sinharaja': { lat: 6.4167, lng: 80.5000, city: 'Sinharaja',
+                attractions: [{ name: 'Sinharaja Rainforest', desc: 'UNESCO rainforest.' }],
+                hotels: [{ name: 'Rainforest Lodge', address: 'Sinharaja', rating: 4.3 }],
+                restaurants: [{ name: 'Jungle Hut', address: 'Sinharaja', rating: 4.1 }] },
+            'Horton Plains': { lat: 6.8097, lng: 80.7994, city: 'Horton Plains',
+                attractions: [{ name: 'World\'s End', desc: 'Cliff with a 1000m drop.' }],
+                hotels: [{ name: 'Plains View', address: 'Horton Plains', rating: 4.2 }],
+                restaurants: [{ name: 'Mountain Cafe', address: 'Horton Plains', rating: 4.0 }] },
+            'Knuckles': { lat: 7.4167, lng: 80.7500, city: 'Knuckles',
+                attractions: [{ name: 'Knuckles Mountain Range', desc: 'Trekking paradise.' }],
+                hotels: [{ name: 'Misty Mountain', address: 'Knuckles', rating: 4.3 }],
+                restaurants: [{ name: 'Hilltop Cafe', address: 'Knuckles', rating: 4.1 }] }
+        };
+
+        // ============================================================
+        //  WEATHER (Mock)
+        // ============================================================
+        function getMockWeather(city) {
+            const mockData = {
+                'Colombo': { temp: 29, description: 'Partly cloudy', icon: '02d', humidity: 78 },
+                'Kandy': { temp: 24, description: 'Light rain', icon: '09d', humidity: 82 },
+                'Galle': { temp: 28, description: 'Sunny', icon: '01d', humidity: 75 },
+                'Ella': { temp: 22, description: 'Cloudy', icon: '04d', humidity: 80 },
+                'Nuwara Eliya': { temp: 18, description: 'Misty', icon: '50d', humidity: 85 },
+                'Mirissa': { temp: 29, description: 'Sunny', icon: '01d', humidity: 72 },
+                'Trincomalee': { temp: 31, description: 'Clear sky', icon: '01d', humidity: 68 },
+                'Sigiriya': { temp: 30, description: 'Sunny', icon: '01d', humidity: 60 },
+                "Adam's Peak": { temp: 20, description: 'Cloudy', icon: '04d', humidity: 83 },
+                'Jaffna': { temp: 32, description: 'Sunny', icon: '01d', humidity: 65 },
+                'Anuradhapura': { temp: 31, description: 'Clear sky', icon: '01d', humidity: 62 },
+                'Polonnaruwa': { temp: 30, description: 'Sunny', icon: '01d', humidity: 64 },
+                'Dambulla': { temp: 29, description: 'Partly cloudy', icon: '02d', humidity: 66 },
+                'Arugam Bay': { temp: 30, description: 'Sunny', icon: '01d', humidity: 70 },
+                'Bentota': { temp: 29, description: 'Sunny', icon: '01d', humidity: 74 },
+                'Negombo': { temp: 29, description: 'Partly cloudy', icon: '02d', humidity: 76 },
+                'Hikkaduwa': { temp: 29, description: 'Sunny', icon: '01d', humidity: 73 },
+                'Unawatuna': { temp: 28, description: 'Sunny', icon: '01d', humidity: 75 },
+                'Tangalle': { temp: 28, description: 'Sunny', icon: '01d', humidity: 74 },
+                'Yala': { temp: 32, description: 'Sunny', icon: '01d', humidity: 58 },
+                'Wilpattu': { temp: 32, description: 'Sunny', icon: '01d', humidity: 55 },
+                'Sinharaja': { temp: 27, description: 'Rainy', icon: '10d', humidity: 88 },
+                'Horton Plains': { temp: 16, description: 'Misty', icon: '50d', humidity: 90 },
+                'Knuckles': { temp: 22, description: 'Cloudy', icon: '04d', humidity: 82 }
+            };
+            const fallback = mockData[city] || mockData['Colombo'];
+            return { temp: fallback.temp, description: fallback.description, icon: fallback.icon, humidity: fallback
+                    .humidity, city: city };
+        }
+
+        function getWeatherEmoji(iconCode) {
+            const map = { '01d': '☀️', '01n': '🌙', '02d': '⛅', '02n': '☁️', '03d': '☁️', '03n': '☁️', '04d': '☁️',
+                '04n': '☁️', '09d': '🌧️', '09n': '🌧️', '10d': '🌦️', '10n': '🌧️', '11d': '⛈️', '11n': '⛈️', '13d': '❄️',
+                '13n': '❄️', '50d': '🌫️', '50n': '🌫️' };
+            return map[iconCode] || '🌤️';
+        }
+
+        // ============================================================
+        //  HOME: RENDER CONTENT
+        // ============================================================
+        async function renderHomeContent(location) {
+            const data = DISTRICT_DATA[location];
+            homeContent.innerHTML = '';
+            if (!location || !data) {
+                homeContent.innerHTML =
+                    `<div class="empty-state"><span class="big-emoji">🗺️</span><h3>Select a destination!</h3><p>Pick a district above to discover attractions, weather, hotels &amp; more.</p></div>`;
+                return;
+            }
+            let html = '';
+            const weather = getMockWeather(data.city);
+            html += `<div class="home-section"><div class="home-section-title"><span>🌤️</span> Weather</div>
+                <div class="weather-card"><div class="weather-left"><div class="city">${data.city}</div>
+                <div class="temp">${weather.temp}°C</div><div class="desc">${weather.description}</div>
+                <div class="desc" style="font-size:0.7rem;">💧 ${weather.humidity}% humidity</div></div>
+                <div class="weather-right"><span class="weather-icon">${getWeatherEmoji(weather.icon)}</span></div></div></div>`;
+            if (data.attractions && data.attractions.length > 0) {
+                html += `<div class="home-section"><div class="home-section-title"><span>🏛️</span> Attractions</div><div class="attraction-list">`;
+                data.attractions.forEach(a => { html +=
+                        `<div class="attraction-item"><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div>`; });
+                html += `</div></div>`;
+            }
+            html += `<div class="home-section"><div class="home-section-title"><span>🗺️</span> Location</div>
+                <div class="map-container"><iframe src="https://maps.google.com/maps?q=${data.lat},${data.lng}&z=14&output=embed" loading="lazy" allowfullscreen></iframe></div></div>`;
+            if (data.hotels && data.hotels.length > 0) {
+                html += `<div class="home-section"><div class="home-section-title"><span>🏨</span> Hotels</div><div class="place-list">`;
+                data.hotels.forEach(h => { html +=
+                        `<div class="place-item"><div class="place-info"><div class="name">${h.name}</div><div class="address">${h.address}</div></div><div class="place-rating">⭐ ${h.rating}</div></div>`; });
+                html += `</div></div>`;
+            }
+            if (data.restaurants && data.restaurants.length > 0) {
+                html += `<div class="home-section"><div class="home-section-title"><span>🍽️</span> Restaurants</div><div class="place-list">`;
+                data.restaurants.forEach(r => { html +=
+                        `<div class="place-item"><div class="place-info"><div class="name">${r.name}</div><div class="address">${r.address}</div></div><div class="place-rating">⭐ ${r.rating}</div></div>`; });
+                html += `</div></div>`;
+            }
+            homeContent.innerHTML = html;
+        }
+
+        homeLocationSelect.addEventListener('change', function() { renderHomeContent(this.value); });
+
+        // ============================================================
+        //  MEDIA UPLOAD
+        // ============================================================
+        uploadMediaBtn.addEventListener('click', () => mediaInput.click());
+        mediaInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            if (uploadedMedia.length + files.length > 5) { showToast('Max 5 media files! 🚫', 'error'); return; }
+            let count = 0;
+            files.forEach(file => {
+                if (file.size > 10 * 1024 * 1024) { showToast(`${file.name} >10MB, skipped.`, 'error'); return; }
+                const type = file.type.startsWith('video/') ? 'video' : 'image';
+                const reader = new FileReader();
+                reader.onload = function(ev) { uploadedMedia.push({ data: ev.target.result, type, name: file.name });
+                    renderMediaPreviews(); };
+                reader.readAsDataURL(file);
+                count++;
+            });
+            if (count > 0) showToast(`📎 ${count} file(s) added!`, 'success');
+            this.value = '';
+        });
+
+        function renderMediaPreviews() {
+            mediaPreview.innerHTML = '';
+            uploadedMedia.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                const isVideo = item.type === 'video';
+                div.innerHTML =
+                    `<${isVideo ? 'video' : 'img'} src="${item.data}" ${isVideo ? 'muted playsinline' : ''}></${isVideo ? 'video' : 'img'}><span class="media-type-tag">${isVideo ? '🎬' : '🖼️'}</span><button class="remove-media" data-idx="${idx}">✕</button>`;
+                div.querySelector('.remove-media').addEventListener('click', function() {
+                    uploadedMedia.splice(parseInt(this.dataset.idx), 1);
+                    renderMediaPreviews();
+                });
+                mediaPreview.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        //  SUBMIT TRIP
+        // ============================================================
+        tripForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const destination = destInput.value.trim();
+            const year = yearInput.value.trim();
+            const story = storyInput.value.trim();
+            const ytLink = ytInput.value.trim();
+            const comments = commentsInput.value.trim();
+            if (!destination) { showToast('Enter a destination! 🌍', 'error');
+                destInput.focus(); return; }
+            if (!year) { showToast('Enter the year! 📅', 'error');
+                yearInput.focus(); return; }
+            if (!story) { showToast('Tell your story! 📖', 'error');
+                storyInput.focus(); return; }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner"></span> Posting...`;
+            try {
+                const mediaData = uploadedMedia.map(m => ({ data: m.data, type: m.type }));
+                await addTrip({
+                    destination,
+                    year: parseInt(year),
+                    story,
+                    youtubeLink: ytLink || '',
+                    comments: comments || '',
+                    media: mediaData
+                });
+                tripForm.reset();
+                uploadedMedia = [];
+                renderMediaPreviews();
+                showToast('🎉 Trip posted! ලංකාවේ ගමන ලස්සනයි! 🇱🇰', 'success');
+                renderGallery();
+                updateCounts();
+                createConfetti();
+                switchTab('pageGallery');
+            } catch (e) {
+                console.error(e);
+                showToast('Something went wrong. Try again!', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🚀 Post My Trip!';
+            }
+        });
+
+        // ============================================================
+        //  SUBMIT IDEA
+        // ============================================================
+        ideaForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = ideaNameInput.value.trim();
+            const location = idealocInput.value.trim();
+            const idea = ideaTextInput.value.trim();
+            if (!name) { showToast('Enter your name! 👤', 'error');
+                ideaNameInput.focus(); return; }
+            if (!location) { showToast('Enter a location! 📍', 'error');
+                idealocInput.focus(); return; }
+            if (!idea) { showToast('Share your idea! 💡', 'error');
+                ideaTextInput.focus(); return; }
+
+            ideaSubmitBtn.disabled = true;
+            ideaSubmitBtn.innerHTML = `<span class="spinner"></span> Saving...`;
+            try {
+                await addIdea({ name, location, idea });
+                ideaForm.reset();
+                showToast('🌟 Idea shared! Thanks for inspiring others!', 'success');
+                renderIdeas();
+                updateCounts();
+                createConfetti();
+                switchTab('pageIdeas');
+            } catch (e) {
+                console.error(e);
+                showToast('Something went wrong. Try again!', 'error');
+            } finally {
+                ideaSubmitBtn.disabled = false;
+                ideaSubmitBtn.innerHTML = '🌟 Share Idea!';
+            }
+        });
+
+        // ============================================================
+        //  RENDER GALLERY
+        // ============================================================
+        async function renderGallery() {
+            try {
+                const trips = await getTrips();
+                galleryGrid.innerHTML = '';
+                const count = trips.length;
+                galleryCount.textContent = count;
+                if (count === 0) {
+                    galleryGrid.innerHTML =
+                        `<div class="empty-state"><span class="big-emoji">🧳</span><h3>No trips yet!</h3><p>Share your Sri Lankan adventure! Tap "Add Trip" to start.</p></div>`;
+                    return;
+                }
+                trips.forEach(trip => {
+                    const card = document.createElement('div');
+                    card.className = 'gallery-card';
+                    const mediaArr = trip.media || [];
+                    const firstMedia = mediaArr.length > 0 ? mediaArr[0] : null;
+                    let mediaHtml = '';
+                    if (firstMedia) {
+                        const isVideo = firstMedia.type === 'video';
+                        mediaHtml =
+                            `<${isVideo ? 'video' : 'img'} src="${firstMedia.data}" alt="${trip.destination || 'Trip'}" ${isVideo ? 'controls muted playsinline' : ''} ${isVideo ? '' : 'loading="lazy"'}></${isVideo ? 'video' : 'img'}>`;
+                    } else { mediaHtml = `<span class="no-media">🏔️</span>`; }
+                    let ytHtml = '';
+                    if (trip.youtubeLink) {
+                        const embed = getYtEmbed(trip.youtubeLink);
+                        ytHtml = embed ?
+                            `<a href="${embed}" target="_blank" rel="noopener" class="yt-link">▶️ Watch Video</a>` :
+                            `<a href="${trip.youtubeLink}" target="_blank" rel="noopener" class="yt-link">▶️ YouTube</a>`;
+                    }
+                    card.innerHTML =
+                        `<div class="card-media">${mediaHtml}<span class="location-badge">📍 ${trip.destination || 'Unknown'}</span>${mediaArr.length > 1 ? `<span class="media-count-badge">+${mediaArr.length - 1} more</span>` : ''}</div>
+                        <div class="card-body"><div class="place-name">${trip.destination || 'Untitled'}</div>
+                        <div class="meta"><span>📅 ${trip.year || 'N/A'}</span><span class="date">${fmtDate(trip.createdAt)}</span></div>
+                        <div class="description">${trip.story || 'No story yet...'}</div>${ytHtml}${trip.comments ? `<div class="comments">${trip.comments}</div>` : ''}</div>
+                        <div class="card-footer"><span class="year-tag">📅 ${trip.year || 'N/A'}</span>
+                        <span>${mediaArr.length > 0 ? `📸 ${mediaArr.length} media` : '📷 No media'}</span>
+                        <button class="delete-btn" data-id="${trip.id}">🗑️</button></div>`;
+                    card.querySelector('.delete-btn').addEventListener('click', async function() {
+                        const id = this.dataset.id;
+                        if (confirm('Delete this trip? 😢')) {
+                            try {
+                                await deleteTrip(id);
+                                showToast('🗑️ Trip deleted!', 'error');
+                                renderGallery();
+                                updateCounts();
+                            } catch (e) { showToast('Failed to delete.', 'error'); }
+                        }
+                    });
+                    galleryGrid.appendChild(card);
+                });
+            } catch (e) { console.error(e);
+                showToast('Error loading gallery.', 'error'); }
+        }
+
+        // ============================================================
+        //  RENDER IDEAS
+        // ============================================================
+        async function renderIdeas() {
+            try {
+                const ideas = await getIdeas();
+                ideasGrid.innerHTML = '';
+                const count = ideas.length;
+                ideasCount.textContent = count;
+                if (count === 0) {
+                    ideasGrid.innerHTML =
+                        `<div class="empty-ideas"><span class="big-emoji">💡</span><h3>No ideas yet!</h3><p>Be the first to share a travel idea! Go to the Home page and submit yours.</p></div>`;
+                    return;
+                }
+                ideas.forEach(idea => {
+                    const card = document.createElement('div');
+                    card.className = 'idea-card';
+                    card.innerHTML =
+                        `<div class="idea-name"><span class="user-icon">👤</span> ${idea.name || 'Anonymous'}</div>
+                        <div class="idea-location">📍 ${idea.location || 'Unknown location'}</div>
+                        <div class="idea-text">${idea.idea || 'No idea shared.'}</div>
+                        <div class="idea-footer"><span class="idea-date">📅 ${fmtDate(idea.createdAt)}</span>
+                        <button class="delete-idea-btn" data-id="${idea.id}">🗑️</button></div>`;
+                    card.querySelector('.delete-idea-btn').addEventListener('click', async function() {
+                        const id = this.dataset.id;
+                        if (confirm('Delete this idea? 💡')) {
+                            try {
+                                await deleteIdea(id);
+                                showToast('🗑️ Idea deleted!', 'error');
+                                renderIdeas();
+                                updateCounts();
+                            } catch (e) { showToast('Failed to delete.', 'error'); }
+                        }
+                    });
+                    ideasGrid.appendChild(card);
+                });
+            } catch (e) { console.error(e);
+                showToast('Error loading ideas.', 'error'); }
+        }
+
+        // ============================================================
+        //  UPDATE COUNTS
+        // ============================================================
+        async function updateCounts() {
+            try {
+                const trips = await getTrips();
+                const ideas = await getIdeas();
+                tripCount.textContent = trips.length;
+                galleryCount.textContent = trips.length;
+                ideasCount.textContent = ideas.length;
+                onlineBadge.textContent = '● Online';
+                onlineBadge.className = 'online-badge';
+            } catch (e) {
+                console.error(e);
+                onlineBadge.textContent = '⚠️ Offline';
+                onlineBadge.className = 'online-badge offline';
+            }
+        }
+
+        // ============================================================
+        //  TAB SWITCHING
+        // ============================================================
+        function switchTab(tabId) {
+            tabBtns.forEach(btn => {
+                const target = btn.dataset.tab;
+                btn.classList.toggle('active', target === tabId);
+                const page = document.getElementById(target);
+                if (page) page.classList.toggle('active', target === tabId);
+            });
+            if (tabId === 'pageGallery') renderGallery();
+            if (tabId === 'pageIdeas') renderIdeas();
+            if (tabId === 'pageHome') renderHomeContent(homeLocationSelect.value);
+            updateCounts();
+        }
+
+        tabBtns.forEach(btn => { btn.addEventListener('click', function() { switchTab(this.dataset.tab); }); });
+
+        // ============================================================
+        //  CONFETTI
+        // ============================================================
+        function createConfetti() {
+            const container = document.createElement('div');
+            container.className = 'confetti-burst';
+            document.body.appendChild(container);
+            const colors = ['#0f7a3a', '#f5b342', '#d32f2f', '#ff8a65', '#42a5f5', '#ab47bc', '#ffd54f', '#26c6da', '#ff6f00',
+                '#2e7d32'
+            ];
+            for (let i = 0; i < 60; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = '-10px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.width = (Math.random() * 10 + 5) + 'px';
+                p.style.height = (Math.random() * 10 + 5) + 'px';
+                p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                p.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                p.style.animationDelay = (Math.random() * 1.2) + 's';
+                container.appendChild(p);
+            }
+            setTimeout(() => container.remove(), 5000);
+        }
+
+        // ============================================================
+        //  THEME
+        // ============================================================
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+            try { localStorage.setItem('lankaTripsTheme', theme); } catch (e) {}
+        }
+        (function initTheme() {
+            let saved = null;
+            try { saved = localStorage.getItem('lankaTripsTheme'); } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+        })();
+        if (themeToggle) { themeToggle.addEventListener('click', function() { const current = document.documentElement
+                    .getAttribute('data-theme');
+                applyTheme(current === 'dark' ? 'light' : 'dark'); }); }
+
+        // ============================================================
+        //  FIXED FOOTER + TAB BAR SIZING
+        // ============================================================
+        function syncFixedBarHeights() {
+            if (tabBarEl) document.documentElement.style.setProperty('--tabbar-h', tabBarEl.offsetHeight + 'px');
+            if (siteFooterEl) document.documentElement.style.setProperty('--footer-h', siteFooterEl.offsetHeight + 'px');
+        }
+        window.addEventListener('load', syncFixedBarHeights);
+        window.addEventListener('resize', syncFixedBarHeights);
+        setTimeout(syncFixedBarHeights, 0);
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        async function init() {
+            renderGallery();
+            renderIdeas();
+            updateCounts();
+            renderHomeContent('');
+            console.log('🇱🇰 Lanka Trips — Firebase + GitHub Pages');
+            console.log('🔥 Firebase connected to project: annualtrip-d2a3a');
+        }
+        init();
+
+        setInterval(() => { renderGallery();
+            renderIdeas();
+            updateCounts(); }, 30000);
+    </script>
+</body>
+</html>
